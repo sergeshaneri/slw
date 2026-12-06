@@ -68,9 +68,10 @@ function expectedCatalog(): Map<string, Expected> {
 describe('P5 content catalog', () => {
   it('equals the independent registry-derived id and source set', () => {
     const expected = expectedCatalog()
-    const actual = new Map(CONTENT_CATALOG_ENTRIES.map(entry => [entry.id, entry] as const))
-    expect(CONTENT_CATALOG_ENTRIES).toHaveLength(2968)
-    expect(actual.size).toBe(CONTENT_CATALOG_ENTRIES.length)
+    const registryEntries = CONTENT_CATALOG_ENTRIES.filter(entry => entry.kind !== 'skill-questions')
+    const actual = new Map(registryEntries.map(entry => [entry.id, entry] as const))
+    expect(registryEntries).toHaveLength(2968)
+    expect(actual.size).toBe(registryEntries.length)
     expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort())
     for (const [id, item] of expected) expect(actual.get(id)?.source).toBe(item.source)
   })
@@ -87,6 +88,7 @@ describe('P5 content catalog', () => {
       'journey-complete': 32,
       'skill-intro': 372,
       'skill-level': 1116,
+      'skill-questions': 171,
       'aspect-block': 192,
     })
     for (const entry of CONTENT_CATALOG_ENTRIES) {
@@ -99,6 +101,20 @@ describe('P5 content catalog', () => {
         expect(entry.source.essence.trim(), entry.id).not.toBe('')
         expect(entry.source.gift.title.trim(), entry.id).not.toBe('')
         expect(entry.source.shadow.title.trim(), entry.id).not.toBe('')
+      }
+    }
+  })
+
+  it('includes 15 authored self-assessment statements per skill in the four missing aspects', () => {
+    const questions = CONTENT_CATALOG_ENTRIES.filter(entry => entry.kind === 'skill-questions')
+    expect(new Set(questions.map(entry => entry.id)).size).toBe(questions.length)
+    for (const [aspect, count] of [['Fe', 34], ['Fi', 58], ['Ne', 36], ['Ni', 43]] as const) {
+      const entries = questions.filter(entry => entry.aspect === aspect)
+      expect(entries).toHaveLength(count)
+      for (const entry of entries) {
+        expect(entry.source.text.match(/^\d+\. /gm), entry.title).toEqual(
+          Array.from({ length: 15 }, (_, index) => `${index + 1}. `),
+        )
       }
     }
   })

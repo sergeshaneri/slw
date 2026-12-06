@@ -13,6 +13,7 @@ import { TI_CONTENT } from '@/data/skills/Ti'
 import { FI_CONTENT } from '@/data/skills/Fi'
 import { SE_CONTENT } from '@/data/skills/Se'
 import { BLOCKS, type Block } from '@/components/AspectsView/blocks'
+import { readSkillQuestions } from './skillQuestions'
 
 export type CatalogKind =
   | 'journey-intro'
@@ -21,6 +22,7 @@ export type CatalogKind =
   | 'journey-complete'
   | 'skill-intro'
   | 'skill-level'
+  | 'skill-questions'
   | 'aspect-block'
 
 type CatalogBase = {
@@ -38,6 +40,7 @@ export type CatalogEntry =
   | (CatalogBase & { kind: 'journey-complete'; source: CompleteEntry })
   | (CatalogBase & { kind: 'skill-intro'; source: Skill })
   | (CatalogBase & { kind: 'skill-level'; source: SkillLevel; skill: Skill })
+  | (CatalogBase & { kind: 'skill-questions'; source: { text: string } })
   | (CatalogBase & { kind: 'aspect-block'; source: Block })
 
 export type CatalogAspect = {
@@ -85,6 +88,11 @@ function buildAspect(aspect: AspectKey): CatalogAspect {
     for (const level of [1, 2, 3] as const) {
       entries.push({ id: catalogId(aspect, level, 'skill-level', skillId), aspect, level, kind: 'skill-level', sourceId: skillId, title: `${skill.name} · уровень ${level}`, source: skill.levels[level], skill })
     }
+  }
+
+  for (const [index, source] of readSkillQuestions(aspect).entries()) {
+    const sourceId = String(index + 1)
+    entries.push({ id: catalogId(aspect, null, 'skill-questions', sourceId), aspect, level: null, kind: 'skill-questions', sourceId, title: source.title, source })
   }
 
   for (const block of BLOCKS) {

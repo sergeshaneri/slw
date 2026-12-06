@@ -7,12 +7,12 @@ const KEY = 'slw_lite_v1_state'
 const catalogManifest = [
   { aspect: 'Te', label: 'ЧЛ · Черная Логика', total: 502, counts: [2, 161, 62, 4, 62, 186, 25] },
   { aspect: 'Ti', label: 'БЛ · Белая Логика', total: 388, counts: [2, 152, 41, 4, 41, 123, 25] },
-  { aspect: 'Fe', label: 'ЧЭ · Черная Этика', total: 278, counts: [2, 112, 0, 4, 34, 102, 24] },
-  { aspect: 'Fi', label: 'БЭ · Белая Этика', total: 370, counts: [2, 108, 0, 4, 58, 174, 24] },
+  { aspect: 'Fe', label: 'ЧЭ · Черная Этика', total: 312, counts: [2, 112, 0, 4, 34, 102, 24] },
+  { aspect: 'Fi', label: 'БЭ · Белая Этика', total: 428, counts: [2, 108, 0, 4, 58, 174, 24] },
   { aspect: 'Se', label: 'ЧС · Черная Сенсорика', total: 424, counts: [2, 161, 47, 4, 47, 141, 22] },
   { aspect: 'Si', label: 'БС · Белая Сенсорика', total: 406, counts: [2, 121, 51, 4, 51, 153, 24] },
-  { aspect: 'Ne', label: 'ЧИ · Черная Интуиция', total: 286, counts: [2, 112, 0, 4, 36, 108, 24] },
-  { aspect: 'Ni', label: 'БИ · Белая Интуиция', total: 314, counts: [2, 112, 0, 4, 43, 129, 24] },
+  { aspect: 'Ne', label: 'ЧИ · Черная Интуиция', total: 322, counts: [2, 112, 0, 4, 36, 108, 24] },
+  { aspect: 'Ni', label: 'БИ · Белая Интуиция', total: 357, counts: [2, 112, 0, 4, 43, 129, 24] },
 ] as const
 
 function zeroSnapshot() {
@@ -107,14 +107,14 @@ async function openAspectTree(page: Page, aspectCard: RegExp, treeTitle: string)
 
 test.describe.configure({ mode: 'serial' })
 
-test('catalog exposes the independent 2968-record manifest at zero progress', async ({ page }) => {
+test('catalog exposes the independent 3139-record manifest at zero progress', async ({ page }) => {
   const audit = await installNetworkAudit(page)
   await seed(page)
   await page.goto('./')
   await page.getByRole('button', { name: 'Каталог', exact: true }).click()
   await expect(page.getByTestId('content-catalog')).toBeVisible({ timeout: 15_000 })
 
-  expect(catalogManifest.reduce((sum, item) => sum + item.total, 0)).toBe(2968)
+  expect(catalogManifest.reduce((sum, item) => sum + item.total, 0)).toBe(3139)
   for (const item of catalogManifest) {
     await page.getByRole('button', { name: item.label, exact: true }).click()
     const catalog = page.getByTestId('content-catalog')
@@ -127,6 +127,20 @@ test('catalog exposes the independent 2968-record manifest at zero progress', as
     await expect(skills.locator('[data-archetype-id]')).not.toHaveCount(0)
     await expect(skills.locator('[data-skill-id]')).toHaveCount(0)
     await expect(skills.locator('[data-material-id]')).toHaveCount(0)
+
+    const questions = catalog.locator('[data-catalog-cluster="questions"]')
+    await questions.locator('summary').first().click()
+    const assessments = questions.locator('details').filter({ hasText: 'Вопросы для самооценки навыков' })
+    await assessments.locator('summary').click()
+    const assessmentCount = item.counts[2] || item.counts[4]
+    await expect(assessments.locator('[data-material-id]')).toHaveCount(assessmentCount)
+    if (item.aspect === 'Fe' || item.aspect === 'Fi') {
+      const title = item.aspect === 'Fe' ? 'Эмоциональная осознанность' : 'Установление Доверия'
+      await assessments.getByRole('button', { name: title + ' Вопросы для самооценки', exact: true }).click()
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+      await expect(page.locator('article[data-material-kind="skill-questions"] ol li')).toHaveCount(15)
+      await page.getByRole('button', { name: '← К каталогу', exact: true }).click()
+    }
 
     await page.getByPlaceholder('Например: управление временем').fill('T-1')
     for (const level of [0, 1, 2, 3]) {
@@ -180,7 +194,7 @@ test('catalog reading preserves progression and a note survives reload', async (
   expectNoNetwork(audit)
 })
 
-test('catalog renders representatives of all seven kinds and keeps aspect-block identity', async ({ page }) => {
+test('catalog renders all seven registry-backed kinds and keeps aspect-block identity', async ({ page }) => {
   const audit = await installNetworkAudit(page)
   await seed(page)
   await page.goto('./')

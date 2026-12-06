@@ -83,6 +83,12 @@ export function MaterialView({ entry, journey, scores, diary, onDiaryChange, onB
         </div>
       )}
       {entry.kind === 'journey-complete' && <div className={styles.prose}><MarkdownLite text={entry.source.text} /></div>}
+      {entry.kind === 'skill-questions' && (
+        <div className={styles.prose}>
+          <p className={styles.scriptType}>Вопросы для самооценки</p>
+          <MarkdownLite text={entry.source.text} />
+        </div>
+      )}
       {entry.kind === 'skill-intro' && (
         <div className={styles.prose}>
           <p>Архетип: {ARCHETYPE_LABELS[entry.source.archetype]} · роль: {ROLE_LABELS[entry.source.role]}</p>

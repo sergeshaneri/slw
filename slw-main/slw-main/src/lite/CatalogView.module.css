@@ -178,6 +178,11 @@
   padding: 16px;
 }
 
+.questionGroups {
+  display: grid;
+  gap: 9px;
+}
+
 .clusterLead {
   margin: 0 0 14px;
   color: var(--lite-text-soft, #c8cad1);

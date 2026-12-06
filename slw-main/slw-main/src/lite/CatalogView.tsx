@@ -64,6 +64,7 @@ const MATERIAL_LABELS: Partial<Record<CatalogEntry['kind'], string>> = {
   'journey-complete': 'Итоги уровня',
   'skill-intro': 'О навыке',
   'skill-level': 'Развитие навыка',
+  'skill-questions': 'Вопросы для самооценки',
   'aspect-block': 'Теория',
 }
 
@@ -193,6 +194,14 @@ export function CatalogView({ journey, scores, diary, onDiaryChange }: Props) {
     (entry.kind === 'journey-survey' && !matchedSurveyIds.has(entry.id)),
   ), [group, matchedSurveyIds])
   const aspectEntries = useMemo(() => group.entries.filter(entry => entry.kind === 'aspect-block'), [group])
+  const assessmentEntries = group.entries.filter(entry =>
+    entry.kind === 'skill-questions' || entry.kind === 'journey-survey' ||
+    (entry.kind === 'journey-core' && entry.source.type === 'survey'),
+  )
+  const generalQuestions = aspectEntries.filter(entry =>
+    ['goals', 'assessment', 'childhoodQuestions'].includes(entry.sourceId),
+  )
+  const journeyQuestions = journeyEntries.filter(entry => entry.kind === 'journey-core' && entry.source.type === 'question')
   const searchResults = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('ru-RU')
     if (!needle) return []
@@ -280,14 +289,40 @@ export function CatalogView({ journey, scores, diary, onDiaryChange }: Props) {
       ) : (
         <div className={styles.clusters}>
           <LazyDetails
+            key={aspect + '-questions'}
+            title="Вопросы"
+            meta={amount(assessmentEntries.length + generalQuestions.length + journeyQuestions.length, ['материал', 'материала', 'материалов'])}
+            className={styles.cluster}
+            dataCluster="questions"
+          >
+            <div className={styles.clusterBody + ' ' + styles.questionGroups}>
+              <MaterialList entries={generalQuestions} onSelect={setSelectedId} />
+              <LazyDetails
+                title="Вопросы для самооценки навыков"
+                meta={amount(assessmentEntries.length, ['набор', 'набора', 'наборов'])}
+                className={styles.level}
+              >
+                <MaterialList entries={assessmentEntries} onSelect={setSelectedId} />
+              </LazyDetails>
+              <LazyDetails
+                title="Вопросы из путешествия"
+                meta={amount(journeyQuestions.length, ['вопрос', 'вопроса', 'вопросов'])}
+                className={styles.level}
+              >
+                <MaterialList entries={journeyQuestions} onSelect={setSelectedId} />
+              </LazyDetails>
+            </div>
+          </LazyDetails>
+
+          <LazyDetails
             key={aspect + '-skills'}
-            title="Навыки и вопросы"
+            title="Навыки"
             meta={amount(skillClusters.length, ['навык', 'навыка', 'навыков']) + ' · ' + amount(skillEntryCount, ['материал', 'материала', 'материалов'])}
             className={styles.cluster}
             dataCluster="skills"
           >
             <div className={styles.clusterBody}>
-              <p className={styles.clusterLead}>Выберите архетип, затем навык. Внутри доступны описание, уровни развития и вопросы для самооценки.</p>
+              <p className={styles.clusterLead}>Выберите архетип, затем навык, чтобы открыть его описание и уровни развития.</p>
               <div className={styles.archetypeGrid}>
                 {skillGroups.map(group => (
                   <LazyDetails

@@ -218,3 +218,9 @@ RUN-006: git diff --cached --check обнаружил new blank line at EOF в �
 - An added JSX map lacked its closing brace. Vite reported LiteHome.tsx:143 and e2e webServer exited 2. Fixed the brace; subsequent build and full e2e persisted a passed result.
 - Automatic approval review rejected a screenshot-read call because of an account usage limit. Work was interrupted without bypassing the rejection. After the user explicitly resumed, approved shell calls worked again. Prior process ids were no longer available; verification used the timestamped persisted results and a fresh final focused run.
 - Final review found a late CSS gradient overriding reduced-transparency background. Moved the opaque fallback last and added a computed-style browser assertion. Removed trailing blank lines flagged by git diff --check.
+
+## ERR-023 — браузерная проверка RUN-026
+
+- Playwright ожидал Chromium 1187, которого нет в локальном кеше. Повторный запуск через временную конфигурацию использовал установленный headless Chromium 1223. Восемь сценариев каталога прошли.
+- Тест анимации колеса `wheel.spec.ts:42` дважды получил координату 102,5 вместо ожидаемой 98. Его стенд монтирует `LiteHome` и использует `useLiteSession`. Код каталога в стенде отсутствует. Ошибка осталась открытой.
+- Два запущенных Playwright preview-сервера продолжали работать после завершения сценариев. Остановлены процессы, чьи PID совпали с PID серверов на тестовых портах 4174 и 4189.

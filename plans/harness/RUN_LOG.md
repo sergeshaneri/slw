@@ -353,3 +353,10 @@ Background generation prompt (built-in image_gen, final successful call):
 - npm.cmd run typecheck exit 0. npm.cmd run test:lite:e2e -- wheel.spec.ts --workers=1 exit 0: 11/11, including successful build/typecheck. Existing chunk-size warning remains. Checks cover GIF static fallback, sprite coordinates, reduced transparency, data fixtures, 1920x600, 1920x720, 1680x942, 1440x900, 1280x800, 1024x768, 768x900 and 390x844. Every top label is below the header and within viewport height.
 - Inspected production screenshots at 1280x800 and 1920x600. Saved home-updated-preview.png in the task visualization directory. Snapshot uses default real session initialization (all scores 5) in the isolated test browser.
 - Routes, callbacks, aspect names/order and storage model unchanged. No dependencies, commit, push or deploy. Temporary test-results removed after preserving preview; git diff --check passed.
+
+## RUN-026 — 2026-12-06, вопросы в каталоге
+
+- Добавлена секция «Вопросы» для восьми аспектов. В ней доступны вопросы по аспекту, анкеты навыков и вопросы из путешествия. Из авторских Markdown-файлов подключён 171 набор для самооценки БЭ (58), ЧЭ (34), ЧИ (36) и БИ (43). Эти наборы открываются в каталоге в режиме чтения.
+- Из `slw-main/slw-main`: `npm.cmd run typecheck` и `npm.cmd run test:lite:unit` завершились с кодом 0, 42/42 unit. Все 171 набора проверены на наличие 15 пронумерованных утверждений.
+- На production-сборке Playwright проверил наличие наборов по всем восьми аспектам при нулевом прогрессе и открыл авторские вопросы БЭ и ЧЭ. Все восемь сценариев `content.spec.ts` прошли. В расширенном прогоне 40 сценариев прошли, один тест анимации колеса завершился ошибкой. Повтор `content.spec.ts wheel.spec.ts --workers=1` дал 18/19, код 1 из-за той же ошибки (ERR-023).
+- Проверка Vite dev с Chromium открыла набор БЭ «Установление Доверия». Сборка прошла с предупреждением Vite о размере отдельных чанков. Локальная правка без публикации.
